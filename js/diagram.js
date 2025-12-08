@@ -375,7 +375,9 @@ function normalizePoints(points, vbWidth, vbHeight, bounds) {
 
     state.titleEl.innerText = state.titles[type] || '';
 
-    requestAnimationFrame(() => state.container.style.opacity = '1');
+    requestAnimationFrame(() => state.container.style.opacity = '1',
+    state.container.style.display = "flex",
+    state.container.style.pointerEvents = "auto");
     renderDataset(state.datasets[type]);
   }
   function hide() {
