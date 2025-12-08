@@ -1293,10 +1293,13 @@
       if(currentMarker.details.title === "第周苑C"){
         showRealViewGuideRoad1();
       }
-      if(currentMarker.details.title === "振声苑北楼"){
+      else if(currentMarker.details.title === "振声苑北楼"){
         showRealViewGuideRoad2();
       }
-
+      else{
+        alert("非常抱歉，暂无数据，请等待更新~👉👈");
+      }
+      
     }
     document.getElementById("side-navi").onclick = () => {
       if (!currentMarker) {
