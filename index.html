@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>嘻嘻,我一定要活下去口牙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/leaflet.css" />
+  <link rel="icon" href="./images/icon/icon.ico" />
+  <script src="js/leaflet.js"></script>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    #map {
+      height: 100%;
+    }
+
+    /* 侧边栏 */
+    #side {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 360px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      border-left: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 16px 0 0 16px;
+      padding: 24px;
+      overflow-y: auto;
+      display: none;
+      z-index: 1000;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      animation: slideIn 0.35s ease-out;
+    }
+
+    /* 侧边栏: 关闭按钮 */
+    #side-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      font-size: 18px;
+      color: #666;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    #side-close:hover {
+      background: rgba(0, 0, 0, 0.1);
+      color: #000;
+    }
+
+    /* 侧边栏: 标题 */
+    #side-title {
+      margin: 0 32px 12px 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    /* 侧边栏: 分割线 */
+    .side-divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg,
+          transparent 0%,
+          rgba(0, 0, 0, 0.1) 50%,
+          transparent 100%);
+      margin: 8px 0 12px 0;
+    }
+
+    /* 侧边栏: 描述 */
+    #side-desc {
+      margin: 0 0 16px 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #444;
+    }
+
+    #side-img-box {
+      height: auto !important;
+      /* 让容器被图片自然撑开 */
+      width: 100%;
+      padding-bottom: 100%;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      /* 避免圆角外漏 */
+      background-size: 40px;
+      /* 加载动画 */
+    }
+
+    /* 侧边栏: 图片 */
+    .side-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.3s;
+      margin-bottom: 15px;
+      margin-left: 10px;
+    }
+
+    .side-img:hover {
+      transform: scale(1.02);
+    }
+
+    /* 侧边栏: 自定义滚动条 */
+    #side::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #side::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 3px;
+    }
+
+    /* 侧边栏: 入场动画效果 */
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+      }
+
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    /* 侧边栏: 工具槽 */
+    #side-toolbar {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    #side-toolbar button {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    #side-diagram {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-diagram-btn {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-diagram button {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      transition: background 0.2s;
+    }
+
+    #side-diagram button:hover {
+      background: #f3f4f6;
+    }
+
+    #side-toolbar button:hover {
+      background: #f3f4f6;
+    }
+
+    /* 右键弹窗 */
+    .popup-form {
+      background: #fff;
+      border-radius: 10px;
+      width: 300px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .popup-form textarea {
+      width: 100%;
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    /* 全屏遮罩 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      /* 默认隐藏 */
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    /* 小白框 */
+    .modal-box {
+      background: #fff;
+      border-radius: 6px;
+      padding: 24px 32px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      min-width: 260px;
+    }
+
+    .modal-box .modal-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .modal-box .modal-btns {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .modal-box button {
+      padding: 6px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-ok {
+      background: #e53935;
+      color: #fff;
+    }
+
+    .btn-cancel {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    /* 功能栏 */
+    #toolbox {
+      position: absolute;
+      /* 悬浮 */
+      top: 12px;
+      /* 距顶 */
+      left: 56px;
+      /* 距左 */
+      z-index: 1000;
+      /* 保证在地图上方 */
+      display: flex;
+      /* 横排 */
+      gap: 6px;
+      /* 按钮间距 */
+    }
+
+    #toolbox button {
+      padding: 6px 12px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    #toolbox button:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-active {
+      background: #1890ff !important;
+      color: #fff !important;
+      border-color: #1890ff !important;
+    }
+
+    .path-animation {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawPath 2s ease-in-out forwards;
+    }
+
+    @keyframes drawPath {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* 让 tooltip 不再拦截鼠标，从而避免 Leaflet 冲突 */
+    .polygon-tooltip {
+      pointer-events: none !important;
+    }
+
+    /* 让 overlay 层阻止鼠标穿透到地图 */
+    #polygon-chart-overlay {
+      pointer-events: auto !important;
+    }
+
+    #polygon-chart-overlay svg,
+    #polygon-chart-overlay * {
+      pointer-events: auto !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+  <div id="toolbox">
+    <button id="toggleCrossBtn" onclick="toggleCross()">显示路口</button>
+    <button id="toggleLineBtn" onclick="toggleLineMode()">启用连线</button>
+    <button id="togglePlanBtn" onclick="">路径规划</button>
+    <button onclick="saveToFile()">导出标记</button>
+  </div>
+  <!-- 侧边栏 -->
+  <div id="side">
+    <div id="side-close" title="关闭">✕</div>
+    <h3 id="side-title"></h3>
+    <hr class="side-divider" />
+    <p id="side-desc"></p>
+    <div id="side-img-box" style="position: relative; height: 160px; margin-bottom: 8px">
+      <!-- 动态插入 img -->
+    </div>
+    <div id="side-diagram">
+      <button id="side-diagram-btn">🖼️ 查看示意图</button>
+    </div>
+    <div id="side-toolbar">
+      <button id="side-edit">✏️ 编辑</button>
+      <button id="side-delete">🗑️ 删除</button>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-title">确定删除该标记？</div>
+      <div class="modal-btns">
+        <button class="btn-ok" id="modalBtnOk">删除</button>
+        <button class="btn-cancel" id="modalBtnCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-title">请编辑信息</div>
+
+      <div class="form-row">
+        <input type="text" id="titleInput" placeholder="请输入标题" />
+      </div>
+
+      <div class="form-row">
+        <textarea id="summaryInput" rows="5" placeholder="请输入简介"></textarea>
+      </div>
+      <div class="form-row">
+        <textarea id="imgUrlsInput" rows="3" placeholder="图片URL，一行一张"></textarea>
+      </div>
+
+      <div class="modal-btns">
+        <button class="btn-ok" id="modalBtnOk_edit">保存</button>
+        <button class="btn-cancel" id="modalBtnCancel_edit">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/diagram.js"></script>
+
+
+  <script>
+    const imgUrl = "images/map2.jpg";
+    const img = new Image();
+    img.src = imgUrl;
+
+    const map = L.map("map", {
+      crs: L.CRS.Simple, // 不用地球经纬度，直接把像素当坐标。
+      minZoom: 0,
+      maxZoom: 4,
+      attributionControl: false,
+    });
+
+    const markerLayer = L.featureGroup().addTo(map);
+    const crossLayer = L.featureGroup();
+    const lineLayer = L.featureGroup();
+    const targetLayer = L.featureGroup();
+    const pathTotargetLayers = [];
+
+
+    let markers = [];
+    let lines = [];
+    const pathLayer = L.featureGroup().addTo(map); // 专门用于绘制路径
+
+    let crossVisible = false; // 是否可见路口
+
+    let lineMode = false; // 是否处于连线模式
+    let lineVisible = false; // 是否可见连线
+    let lineBuffer = [];
+
+    let planMode = false; // 是否处于规划模式
+    let startM = null; // 起点标记
+    img.onload = function () {
+      const h = img.naturalHeight;
+      const w = img.naturalWidth;
+    
+      const bounds = [
+        [0, 0],
+        [h, w],
+      ];
+    
+      L.imageOverlay(imgUrl, bounds).addTo(map);
+      map.fitBounds(bounds);
+    
+      // 🚫 禁止拖出地图区域
+      map.setMaxBounds(bounds);
+    
+      // 💡 限制拖出时回弹更柔和（可选）
+      map.setMinZoom(0);
+      map.setMaxZoom(4);
+    
+      // 导入标记
+      importMarkersJSON("markers.json");
+    };
+    
+
+    // 指向被点击的 L.marker
+    let currentMarker = null;
+
+    // 右键标记地点功能
+    map.on("contextmenu", function (e) {
+      // 限制点击位置在地图范围内
+      const h = img.naturalHeight;
+      const w = img.naturalWidth;
+      const allowedBounds = L.latLngBounds([0, 0], [h, w]);
+      if (!allowedBounds.contains(e.latlng)) return;
+
+      // 禁用浏览器原始右键菜单
+      L.DomEvent.stopPropagation(e.originalEvent);
+
+      // 右键表单内容
+      const box = L.DomUtil.create("div");
+
+      // 依次组装控件
+      // 标题
+      const titleInput = L.DomUtil.create("input", "", box);
+      titleInput.type = "text";
+      titleInput.placeholder = "地点名称";
+      titleInput.style.marginBottom = "6px";
+      titleInput.style.width = "100%";
+      titleInput.style.fontSize = "16px";
+
+      // 地点描述
+      const descInput = L.DomUtil.create("textarea", "", box);
+      descInput.rows = 5;
+      descInput.placeholder = "地点描述";
+      // 图片URL
+      const imgUrlInput = L.DomUtil.create("textarea", "", box);
+      imgUrlInput.type = "url";
+      imgUrlInput.placeholder = "图片相对路径,回车为分隔符";
+      imgUrlInput.rows = 3;
+
+      // 人防工程勾选框
+      const isCivilRow = L.DomUtil.create("div", "", box);
+      Object.assign(isCivilRow.style, {
+        display: "flex",
+        alignItems: "center",
+        marginTop: "6px",
+      });
+
+      const isCivilChk = L.DomUtil.create("input", "", isCivilRow);
+      isCivilChk.type = "checkbox";
+      isCivilChk.id = "civilChk";
+      isCivilChk.checked = false;
+      isCivilChk.style.marginRight = "6px";
+
+      const label = L.DomUtil.create("label", "", isCivilRow);
+      label.textContent = "是否为人防工程";
+      label.style.marginLeft = "6px";
+      label.style.cursor = "pointer";
+      label.htmlFor = "civilChk";
+      label.style.fontSize = "14px";
+
+      // 确定和取消按钮
+      const btnBar = L.DomUtil.create("div", "", box);
+      btnBar.style.display = "flex"; // 弹性布局
+      btnBar.style.justifyContent = "center"; // 水平居中
+      btnBar.style.gap = "8px"; // 两按钮间距
+      btnBar.style.marginTop = "8px"; // 和上方控件的距离
+
+      const okBtn = L.DomUtil.create("button", "", btnBar);
+      okBtn.textContent = "保存";
+
+      const cancelBtn = L.DomUtil.create("button", "", btnBar);
+      cancelBtn.textContent = "取消";
+
+      const saveAsCross = L.DomUtil.create("button", "", btnBar);
+      saveAsCross.textContent = "保存为路口";
+
+      // 用 Leaflet 自带的 Popup 当表单
+      const popup = L.popup({
+        maxWidth: 500,
+        closeButton: false,
+        autoClose: true,
+        className: "popup-form",
+      })
+        .setLatLng(e.latlng)
+        .setContent(box)
+        .openOn(map);
+
+      // 设定确定按钮按下后保存的内容
+      okBtn.onclick = function () {
+        const title = titleInput.value.trim();
+        const desc = descInput.value.trim();
+        const imgU = imgUrlInput.value
+          .split(/\r?\n/) // 按回车拆行
+          .map((v) => v.trim()) // 去空格
+          .filter(Boolean); // 去掉空行
+
+        if (!title) {
+          alert("请填写地点名称");
+          return;
+        }
+
+        // 生成 DivIcon
+        const iconUrl = "images/icon/addr_mark.svg";
+        const iconSize = 40;
+        const iconHtml = `
+            <div style="text-align:center;line-height:0">
+              <!--
+                <div style="font-size:11px;background:#fff;border:1px solid #333;padding:2px 4px;border-radius:3px;">${title}</div>
+              -->
+              <img src="${iconUrl}" style="width:${iconSize}px;height:${iconSize}px;display:block">
+            </div>`;
+        const myIcon = L.divIcon({
+          html: iconHtml,
+          iconSize: [iconSize, iconSize],
+          iconAnchor: [iconSize / 2, iconSize * 0.95],
+          // popupAnchor: [0, -60],
+          className: "custom-div-icon",
+        });
+
+        // 创建标记并缓存
+        const m = L.marker(e.latlng, { icon: myIcon }).addTo(markerLayer);
+        m.details = { title, desc, img: imgU, isCivil: isCivilChk.checked };
+        m.addTo(targetLayer);
+        map.closePopup(popup);
+      };
+
+      // 取消按钮关闭表单
+      cancelBtn.onclick = function () {
+        map.closePopup(popup);
+      };
+
+      saveAsCross.onclick = function () {
+        const title = "cross";
+        const desc = "";
+        const imgU = imgUrlInput.value.trim();
+
+        const iconUrl = "images/icon/cross_mark.svg";
+        const iconSize = 40;
+        const iconHtml = `
+            <div style="text-align:center;line-height:0">
+              <img src="${iconUrl}" style="width:${iconSize}px;height:${iconSize}px;display:block">
+            </div>`;
+        // 用空 div 做“无图标”图标
+        const myIcon = L.divIcon({
+          html: iconHtml,
+          iconSize: [iconSize, iconSize],
+          iconAnchor: [iconSize / 2, iconSize * 0.9], // 图标的尖尖并没有对齐底部
+          className: "custom-div-icon",
+        });
+
+        const m = L.marker(e.latlng, { icon: myIcon }).addTo(crossLayer); // 放进独立图层 // 鼠标放上去仍能看到名字
+        m.details = { title, desc, img: imgU, isCross: true }; // 打标记
+        map.closePopup(popup);
+      };
+    });
+
+    // 点击标记 -> 侧边栏展示详情
+    map.on("click", function (e) {
+      // 只响应“点到了标记”的情况
+      const clicked = e.originalEvent.target;
+      let found = null;
+      [markerLayer, crossLayer].forEach((group) =>
+        group.eachLayer(function (layer) {
+          // 找到事件目标对应的 DIV
+          if (
+            layer._icon &&
+            (layer._icon === clicked || layer._icon.contains(clicked))
+          ) {
+            found = layer;
+          }
+        })
+      );
+
+      // 连线模式下
+      if (lineMode && found) {
+        // 高亮标记
+        found._icon.style.filter = "drop-shadow(0 0 6px #1890ff)";
+        lineBuffer.push(found);
+
+        if (lineBuffer.length === 1) {
+          // 第一个点，先画一条“虚线”跟着鼠标走
+          const tempLine = L.polyline([found.getLatLng(), e.latlng], {
+            color: "#1890ff",
+            weight: 2,
+            dashArray: "5, 10",
+          }).addTo(lineLayer);
+          tempLine._isTemp = true;
+
+          // 鼠标移动时更新虚线终点
+          map._tempLine = tempLine;
+          map.on("mousemove", function mv(ev) {
+            if (map._tempLine) {
+              map._tempLine.setLatLngs([
+                lineBuffer[0].getLatLng(),
+                ev.latlng,
+              ]);
+            }
+          });
+        }
+
+        if (lineBuffer.length === 2) {
+          // 第二个点，完成连线
+          map.off("mousemove"); // 关掉鼠标跟随
+          if (map._tempLine) {
+            lineLayer.removeLayer(map._tempLine);
+            map._tempLine = null;
+          }
+          // 恢复样式
+          lineBuffer.forEach((m) => (m._icon.style.filter = ""));
+          drawLine(lineBuffer[0], lineBuffer[1]);
+          lineBuffer = [];
+        }
+        return; // 连线模式下不打开侧边栏
+      }
+
+      // 打开侧边栏
+      if (found) {
+        currentMarker = found;
+
+        const d = found.details;
+        if (d.isCivil) {
+
+          document.getElementById("side").style.display = "block";
+          document.getElementById("side-title").innerText = d.title;
+          document.getElementById("side-desc").innerText = d.desc || "";
+
+          const box = document.getElementById("side-img-box");
+          box.innerHTML = ""; // 清空旧图
+          const urls = d.img || []; // 现在它是数组
+          if (!Array.isArray(urls) || !urls.length) {
+            box.innerText = "";
+          } else {
+            urls.forEach((url) => {
+              const img = document.createElement("img");
+              img.src = url;
+              img.className = "side-img";
+              box.appendChild(img);
+            });
+          }
+        }
+      } else {
+        // 点在空白处就收起侧边栏
+        document.getElementById("side").style.display = "none";
+      }
+    });
+
+    // 侧边栏关闭按钮事件
+    document.getElementById("side-close").onclick = () => {
+      document.getElementById("side").style.display = "none";
+    };
+
+    // 侧边栏编辑按钮事件
+    document.getElementById("side-edit").onclick = () => {
+      if (!currentMarker) return;
+      const mask = document.getElementById("editModal");
+
+      mask.style.display = "flex";
+      document.getElementById("titleInput").value =
+        currentMarker.details.title;
+      document.getElementById("summaryInput").value =
+        currentMarker.details.desc || "";
+
+      // 点“确定”
+      document.getElementById("modalBtnOk_edit").onclick = () => {
+        const title = document.getElementById("titleInput").value.trim();
+        const desc = document.getElementById("summaryInput").value.trim();
+        if (!title) {
+          return;
+        }
+        currentMarker.details.title = title;
+        currentMarker.details.desc = desc;
+        document.getElementById("side-title").innerText = title;
+        document.getElementById("side-desc").innerText = desc;
+        currentMarker.details.img = document
+          .getElementById("imgUrlsInput")
+          .value.split(/\r?\n/)
+          .map((v) => v.trim())
+          .filter(Boolean);
+        mask.style.display = "none";
+      };
+
+      // 点“取消”
+      document.getElementById("modalBtnCancel_edit").onclick = () => {
+        mask.style.display = "none";
+      };
+      document.getElementById("imgUrlsInput").value = (
+        currentMarker.details.img || []
+      ).join("\n");
+      // 点击空白处也可关闭
+      mask.onclick = (e) => {
+        if (e.target === mask) mask.style.display = "none";
+      };
+    };
+
+    // 侧边栏删除监听
+    document.getElementById("side-delete").onclick = () => {
+      if (!currentMarker) return;
+      const mask = document.getElementById("deleteModal");
+
+      // 显示居中弹窗
+      mask.style.display = "flex";
+
+      // 点“删除”
+      document.getElementById("modalBtnOk").onclick = () => {
+        markerLayer.removeLayer(currentMarker);
+        document.getElementById("side").style.display = "none";
+        currentMarker = null;
+        mask.style.display = "none"; // 关闭弹窗
+      };
+
+      // 点“取消”
+      document.getElementById("modalBtnCancel").onclick = () => {
+        mask.style.display = "none";
+      };
+
+      // 点击空白处也可关闭
+      mask.onclick = (e) => {
+        if (e.target === mask) mask.style.display = "none";
+      };
+    };
+
+    const polygons1 = [
+      [
+        // polygon points
+        [
+          { x: 46, y: 51 },
+          { x: 290, y: 51 },
+          { x: 290, y: 120 },
+          { x: 480, y: 120 },
+          { x: 480, y: 51 },
+          { x: 760, y: 51 },
+          { x: 760, y: 513 },
+          { x: 680, y: 513 },
+          { x: 680, y: 521 },
+          { x: 617, y: 521 },
+          { x: 617, y: 513 },
+          { x: 610, y: 513 },
+          { x: 610, y: 513 },
+          { x: 610, y: 499 },
+          { x: 585, y: 499 },
+          { x: 585, y: 499 },
+          { x: 585, y: 515 },
+          { x: 200, y: 515 },
+          { x: 200, y: 645 },
+          { x: 46, y: 645 },
+        ],
+        "防火分区1号",
+        "占地面积:\t2427.07㎡"
+      ],
+      [
+        [
+          { x: 51, y: 980 },
+          { x: 760, y: 980 },
+          { x: 760, y: 513 },
+          { x: 680, y: 513 },
+          { x: 680, y: 521 },
+          { x: 617, y: 521 },
+          { x: 617, y: 513 },
+          { x: 610, y: 513 },
+          { x: 610, y: 513 },
+          { x: 610, y: 499 },
+          { x: 585, y: 499 },
+          { x: 585, y: 499 },
+          { x: 585, y: 515 },
+          { x: 200, y: 515 },
+          { x: 200, y: 645 },
+          { x: 46, y: 645 },
+        ],
+        "防火分区2号",
+        "占地面积:\t2125.70㎡"
+      ],
+      [
+        [
+          { x: 880, y: 51 },
+          { x: 1120, y: 51 },
+          { x: 1120, y: 120 },
+          { x: 1380, y: 120 },
+          { x: 1380, y: 130 },
+          { x: 1390, y: 130 },
+          { x: 1390, y: 140 },
+          { x: 1380, y: 140 },
+          { x: 1380, y: 180 },
+          { x: 1410, y: 180 },
+          { x: 1410, y: 120 },
+          { x: 1435, y: 120 },
+          { x: 1435, y: 45 },
+          { x: 1580, y: 45 },
+          { x: 1580, y: 310 },
+          { x: 1510, y: 310 },
+          { x: 1510, y: 290 },
+          { x: 1480, y: 290 },
+          { x: 1480, y: 320 },
+          { x: 1410, y: 320 },
+          { x: 1410, y: 335 },
+          { x: 1316, y: 335 },
+          { x: 1316, y: 315 },
+          { x: 880, y: 315 },
+        ],
+        "防护单元A：二等人员掩蔽",
+        "防护面积：\t1225㎡\n掩蔽数量：\t600人\n防护等级：\t甲类六级\n防化等级：\t丙级"
+      ],
+      [
+        [
+          { x: 880, y: 315 },
+          { x: 1315, y: 315 },
+          { x: 1315, y: 335 },
+          { x: 1415, y: 335 },
+          { x: 1415, y: 370 },
+          { x: 1420, y: 370 },
+          { x: 1420, y: 380 },
+          { x: 1430, y: 380 },
+          { x: 1430, y: 346 },
+          { x: 1510, y: 346 },
+          { x: 1510, y: 315 },
+          { x: 1580, y: 315 },
+          { x: 1580, y: 500 },
+          { x: 1520, y: 500 },
+          { x: 1520, y: 510 },
+          { x: 1450, y: 510 },
+          { x: 1450, y: 496 },
+          { x: 1425, y: 496 },
+          { x: 1425, y: 510 },
+          { x: 1400, y: 510 },
+          { x: 1400, y: 480 },
+          { x: 1345, y: 480 },
+          { x: 1345, y: 510 },
+          { x: 1120, y: 510 },
+          { x: 1120, y: 590 },
+          { x: 1040, y: 590 },
+          { x: 1040, y: 650 },
+          { x: 880, y: 650 },
+
+        ],
+        "防护单元B：二等人员掩蔽",
+        "防护面积：\t1117㎡\n掩蔽数量：\t600人\n防护等级：\t甲类六级\n防化等级：\t丙级"
+      ],
+      [
+        [
+          { x: 880, y: 650 },
+          { x: 1040, y: 650 },
+          { x: 1040, y: 590 },
+          { x: 1120, y: 590 },
+          { x: 1120, y: 510 },
+          { x: 1230, y: 510 },
+          { x: 1230, y: 580 },
+          { x: 1460, y: 580 },
+          { x: 1460, y: 510 },
+          { x: 1520, y: 510 },
+          { x: 1520, y: 500 },
+          { x: 1580, y: 500 },
+          { x: 1580, y: 980 },
+          { x: 1530, y: 980 },
+          { x: 1530, y: 935 },
+          { x: 1430, y: 935 },
+          { x: 1430, y: 980 },
+          { x: 1090, y: 980 },
+          { x: 1090, y: 940 },
+          { x: 1130, y: 940 },
+          { x: 1130, y: 900 },
+          { x: 1060, y: 900 },
+          { x: 1060, y: 940 },
+          { x: 1040, y: 940 },
+          { x: 1040, y: 980 },
+          { x: 880, y: 980 },
+        ],
+        "防护单元C：二等人员掩蔽",
+        "防护面积：\t1965㎡\n掩蔽数量：\t800人\n防护等级：\t甲类六级\n防化等级：\t丙级"
+      ],
+    ];
+    const polygons2 = [
+      [
+        [
+          { x: 740, y: 1630 },
+          { x: 740, y: 300 },
+          { x: 1030, y: 300 },
+          { x: 1030, y: 666 },
+          { x: 1400, y: 666 },
+          { x: 1400, y: 790 },
+          { x: 3900, y: 790 },
+          { x: 3900, y: 920 },
+          { x: 1400, y: 920 },
+          { x: 1400, y: 1080 },
+          { x: 1030, y: 1080 },
+          { x: 1030, y: 1630 },
+        ],
+        "穿廊",
+        "战时染毒区\n\n进口处安装有化学探头\n外部安装有核辐射探头"
+      ],
+      [
+        [
+          { x: 1030, y: 300 },
+          { x: 1030, y: 666 },
+          { x: 1400, y: 666 },
+          { x: 1400, y: 300 },
+        ],
+        "通风竖井",
+        "战时染毒区\n\n工程口部安装有防爆活门"
+      ],
+      [
+        [
+          { x: 1400, y: 1080 },
+          { x: 1030, y: 1080 },
+          { x: 1030, y: 1300 },
+          { x: 1400, y: 1300 },
+        ],
+        "通风竖井",
+        "战时染毒区\n\n工程口部安装有防爆活门"
+      ],
+      [
+        [
+          { x: 2000, y: 300 },
+          { x: 2000, y: 666 },
+          { x: 1400, y: 666 },
+          { x: 1400, y: 300 },
+        ],
+        "扩散室",
+        "战时染毒区"
+      ],
+      [
+        [
+          { x: 1400, y: 1080 },
+          { x: 2000, y: 1080 },
+          { x: 2000, y: 1300 },
+          { x: 1400, y: 1300 },
+        ],
+        "扩散室",
+        "战时染毒区"
+      ],
+      [
+        [
+          { x: 1400, y: 920 },
+          { x: 1400, y: 1080 },
+          { x: 2070, y: 1080 },
+          { x: 2070, y: 920 },
+        ],
+        "缓冲通道",
+        "战时染毒区\n\n工程口部安装有防护门"
+      ],
+      [
+        [
+          { x: 2000, y: 300 },
+          { x: 2000, y: 666 },
+          { x: 2540, y: 666 },
+          { x: 2540, y: 300 },
+
+        ],
+        "除尘室",
+        "战时允许染毒区\n\n安装有滤毒通风系统中的滤尘器"
+      ],
+      [
+        [
+          { x: 2540, y: 300 },
+          { x: 2540, y: 666 },
+          { x: 3250, y: 666 },
+          { x: 3250, y: 300 },
+        ],
+        "滤毒室",
+        "战时允许染毒区\n\n安装有滤毒通风系统中的滤毒器"
+      ],
+      [
+        [
+          { x: 3250, y: 300 },
+          { x: 3250, y: 666 },
+          { x: 3900, y: 666 },
+          { x: 3900, y: 300 },
+        ],
+        "风机室",
+        "清洁区\n\n安装有滤毒通风系统中的风机"
+      ],
+      [
+        [
+          { x: 2480, y: 920 },
+          { x: 2480, y: 1080 },
+          { x: 2070, y: 1080 },
+          { x: 2070, y: 920 },
+        ],
+        "第一防毒通道",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 2480, y: 920 },
+          { x: 2480, y: 1080 },
+          { x: 2950, y: 1080 },
+          { x: 2950, y: 920 },
+        ],
+        "第二防毒通道",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 3900, y: 920 },
+          { x: 3900, y: 1080 },
+          { x: 2950, y: 1080 },
+          { x: 2950, y: 920 },
+        ],
+        "内室",
+        "清洁区"
+      ],
+      [
+        [
+          { x: 1400, y: 666 },
+          { x: 1400, y: 790 },
+          { x: 2070, y: 790 },
+          { x: 2070, y: 666 },
+        ],
+        "缓冲通道",
+        "战时染毒区\n\n工程口部安装有防护门"
+      ],
+      [
+        [
+          { x: 2480, y: 666 },
+          { x: 2480, y: 790 },
+          { x: 2070, y: 790 },
+          { x: 2070, y: 666 },
+        ],
+        "第一缓冲通道",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 2480, y: 666 },
+          { x: 2480, y: 790 },
+          { x: 2950, y: 790 },
+          { x: 2950, y: 666 },
+        ],
+        "第二缓冲通道",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 3900, y: 666 },
+          { x: 3900, y: 790 },
+          { x: 2950, y: 790 },
+          { x: 2950, y: 666 },
+        ],
+        "内室",
+        "清洁区"
+      ],
+
+      [
+        [
+          { x: 2270, y: 1080 },
+          { x: 2270, y: 1230 },
+          { x: 2530, y: 1230 },
+          { x: 2530, y: 1080 },
+        ],
+        "脱衣间",
+        "战时允许染毒区"
+      ],
+
+      [
+        [
+          { x: 2270, y: 1390 },
+          { x: 2270, y: 1230 },
+          { x: 2530, y: 1230 },
+          { x: 2530, y: 1390 },
+        ],
+        "淋浴间",
+        "战时允许染毒区"
+      ],
+
+      [
+        [
+          { x: 2530, y: 1390 },
+          { x: 2530, y: 1080 },
+          { x: 2800, y: 1080 },
+          { x: 2800, y: 1390 },
+        ],
+        "脱衣检查室",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 2270, y: 1390 },
+          { x: 2270, y: 1580 },
+          { x: 2800, y: 1580 },
+          { x: 2800, y: 1390 },
+        ],
+        "防化工作室",
+        "战时允许染毒区"
+      ],
+      [
+        [
+          { x: 3150, y: 1290 },
+          { x: 3150, y: 1080 },
+          { x: 3900, y: 1080 },
+          { x: 3900, y: 1290 },
+        ],
+        "防化监测室",
+        "清洁区\n\n安装有滤毒通风系统中的控制设备"
+      ],
+    ];
+
+    PolygonChart.setData1(polygons1, "防空地下室示意图");
+    PolygonChart.setData2(polygons2, "人防工程口部功能结构示意图");
+    document.getElementById("side-diagram").onclick = () => {
+
+      if (!currentMarker) {
+        return;
+      }
+      if (!currentMarker.details) {
+        return;
+      }
+      if (!currentMarker.details.title) {
+        return;
+      }
+
+      if (currentMarker.details.title === "人防工程4——K3" || currentMarker.details.title === "人防工程3——K2") {
+        PolygonChart.show2();
+      }
+      if (currentMarker.details.title === "人防工程2——专家公寓处") {
+
+      }
+      if (currentMarker.details.title === "人防工程1——西南停车场处") {
+        PolygonChart.show1();
+      }
+    }
+    // 保存节点信息
+    // 导入节点信息
+    function importMarkersJSON(filepath) {
+      fetch(filepath)
+        .then((r) => r.json())
+        .then((data) => {
+          // 获取markers和lines数据
+          markers = data.markers || [];
+          lines = data.lines || [];
+
+          // 清空现有图层，避免重复
+          markerLayer.clearLayers();
+          crossLayer.clearLayers();
+          lineLayer.clearLayers();
+
+          // 还原 markers / cross
+          markers.forEach((it) => {
+            const isCross = it.title === "cross";
+            let iconUrl;
+            if (isCross) {
+              iconUrl = "images/icon/cross_mark.svg";
+            } else if (it.isCivil) {
+              iconUrl = "images/icon/security_mark.svg"; // 新增避难所图标
+            } else {
+              iconUrl = "images/icon/addr_mark.svg";
+            }
+
+            const iconSize = 40;
+            const iconHtml = `
+                <div style="text-align:center;line-height:0">
+                  <img src="${iconUrl}" style="width:${iconSize}px;height:${iconSize}px;display:block">
+                </div>`;
+            const myIcon = L.divIcon({
+              html: iconHtml,
+              iconSize: [iconSize, iconSize],
+              iconAnchor: [iconSize / 2, iconSize * 0.9],
+              className: "custom-div-icon",
+            });
+
+            const m = L.marker(it.latlng, { icon: myIcon }).addTo(
+              isCross ? crossLayer : markerLayer
+            );
+            m.details = {
+              title: it.title,
+              desc: it.desc || "",
+              img: it.img || "",
+              isCivil: it.isCivil || false,
+            };
+            if (it.isCivil) {
+              m.addTo(targetLayer);
+            }
+          });
+
+          // 还原 lines
+          lines.forEach((rec) => {
+            const latlngs = [
+              [rec.from.lat, rec.from.lng],
+              [rec.to.lat, rec.to.lng],
+            ];
+            const line = L.polyline(latlngs, {
+              color: "#1890ff",
+              weight: 3,
+            }).addTo(lineLayer);
+            line._isTemp = false;
+            line.record = { ...rec }; // 缓存原数据
+            // 长度气泡
+            const mid = L.latLng(
+              (rec.from.lat + rec.to.lat) / 2,
+              (rec.from.lng + rec.to.lng) / 2
+            );
+            line
+              .bindTooltip(`长度 ${rec.length} px`, { direction: "center" })
+              .openTooltip(mid);
+          });
+        })
+        .catch((err) => alert("文件加载失败：" + err));
+    }
+    // 导出标记数据
+    function exportMarkersJSON() {
+      const arr = [];
+      const linesArr = [];
+
+      // 收集标记
+      [markerLayer, crossLayer].forEach((group) =>
+        group.eachLayer((layer) => {
+          if (layer.details) {
+            const latlng = layer.getLatLng();
+            arr.push({
+              latlng: [latlng.lat, latlng.lng],
+              title: layer.details.title,
+              desc: layer.details.desc,
+              img: layer.details.img,
+              isCivil: layer.details.isCivil || false,
+            });
+          }
+        })
+      );
+
+      // 收集连线
+      lineLayer.eachLayer((l) => {
+        if (l.record) linesArr.push(l.record);
+      });
+
+      // 更新全局变量
+      markers = arr;
+      lines = linesArr;
+
+      return JSON.stringify({ markers: arr, lines: linesArr }, null, 2);
+    }
+
+
+    // 将所有节点信息下载下来
+    function saveToFile() {
+      const blob = new Blob([exportMarkersJSON()], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "markers.json"; // 文件名
+      document.body.appendChild(a);
+      a.click(); // 用户会看到下载弹窗
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 显示路口
+    function toggleCross() {
+      if (crossVisible) {
+        map.removeLayer(crossLayer); // 隐藏
+        crossVisible = false;
+      } else {
+        map.addLayer(crossLayer); // 显示
+        crossVisible = true;
+      }
+      const crossBtn = document.getElementById("toggleCrossBtn");
+      crossBtn.classList.toggle("btn-active");
+      crossBtn.textContent = crossVisible ? "隐藏路口" : "显示路口";
+    }
+
+    // 连线模式的函数
+    function toggleLineMode() {
+      if ((!crossVisible && !lineMode) || (crossVisible && lineMode)) {
+        toggleCross();
+      }
+      lineMode = !lineMode;
+      lineBuffer = []; // 清空上次未完成的选点
+
+      if (!lineMode) {
+        // 退出时把半成品连线也清掉
+        lineLayer.eachLayer((l) => {
+          if (l._isTemp) lineLayer.removeLayer(l);
+        });
+      }
+
+      if (lineVisible) {
+        map.removeLayer(lineLayer); // 隐藏
+        lineVisible = false;
+      } else {
+        map.addLayer(lineLayer); // 显示
+        lineVisible = true;
+      }
+
+      const btn = document.getElementById("toggleLineBtn");
+      btn.classList.toggle("btn-active");
+      btn.textContent = lineMode ? "退出连线" : "启用连线";
+    }
+
+    // 画一条线并缓存距离
+    function drawLine(m1, m2) {
+      const latlngs = [m1.getLatLng(), m2.getLatLng()];
+      const line = L.polyline(latlngs, { color: "#1890ff", weight: 3 }).addTo(
+        lineLayer
+      );
+      line._isTemp = false;
+
+      // 计算平面像素距离
+      const dx = latlngs[1].lng - latlngs[0].lng;
+      const dy = latlngs[1].lat - latlngs[0].lat;
+      const dist = Math.hypot(dx, dy).toFixed(2);
+
+      // 中点气泡提示
+      const mid = L.latLng(
+        (latlngs[0].lat + latlngs[1].lat) / 2,
+        (latlngs[0].lng + latlngs[1].lng) / 2
+      );
+      line
+        .bindTooltip(`长度 ${dist} px`, {
+          permanent: false,
+          direction: "center",
+        })
+        .openTooltip(mid);
+
+      // 创建记录
+      const record = {
+        from: {
+          lat: latlngs[0].lat,
+          lng: latlngs[0].lng,
+          title: m1.details.title,
+        },
+        to: {
+          lat: latlngs[1].lat,
+          lng: latlngs[1].lng,
+          title: m2.details.title,
+        },
+        length: Number(dist),
+      };
+
+      line.record = record;
+
+      // 更新全局的 lines 数组
+      lines.push(record);
+
+      return line;
+    }
+
+
+
+
+    // 构建图
+    function buildGraph(markers, lines) {
+      const graph = new Map();
+      markers.forEach((m, i) => graph.set(i, []));
+
+      function findNode(lat, lng) {
+        return markers.findIndex(m => m.latlng[0] === lat && m.latlng[1] === lng);
+      }
+
+      lines.forEach(line => {
+        const u = findNode(line.from.lat, line.from.lng);
+        const v = findNode(line.to.lat, line.to.lng);
+        if (u === -1 || v === -1) return;
+        graph.get(u).push({ v, w: line.length });
+        graph.get(v).push({ v: u, w: line.length }); // 无向图
+      });
+      return graph;
+    }
+
+    // Dijkstra 算法
+    function dijkstra(graph, start) {
+      const dist = Array(graph.size).fill(Infinity);
+      const prev = Array(graph.size).fill(-1);
+      const visited = Array(graph.size).fill(false);
+      dist[start] = 0;
+
+      for (let i = 0; i < graph.size; i++) {
+        let u = -1;
+        for (let j = 0; j < graph.size; j++) {
+          if (!visited[j] && (u === -1 || dist[j] < dist[u])) u = j;
+        }
+        if (u === -1 || dist[u] === Infinity) break;
+        visited[u] = true;
+        for (const { v, w } of graph.get(u)) {
+          if (dist[u] + w < dist[v]) {
+            dist[v] = dist[u] + w;
+            prev[v] = u;
+          }
+        }
+      }
+      return { dist, prev };
+    }
+
+    // 回溯路径
+    function getPath(prev, target) {
+      const path = [];
+      for (let at = target; at !== -1; at = prev[at]) {
+        path.push(at);
+      }
+      return path.reverse();
+    }
+
+    // 计算到所有避难所的最短路径
+    function shortestToAllCivils(startId, markers, lines) {
+      const graph = buildGraph(markers, lines);
+      const { dist, prev } = dijkstra(graph, startId);
+      const civilIds = markers.map((m, i) => m.isCivil ? i : -1).filter(i => i !== -1);
+
+      return civilIds.map(cid => ({
+        id: cid,
+        path: getPath(prev, cid),
+        distance: dist[cid]
+      }));
+    }
+
+    // 定义比例尺：1像素 = 0.5米（根据你的地图实际比例调整）
+    const PIXEL_TO_METER = 1;
+    // 定义不同的颜色
+    const pathColors = [
+      "#FF0000", // 红色
+      "#FFA500", // 橙色
+      "#FFD700", // 金黄色
+      "#FF00FF", // 紫色
+      "#00FF00", // 绿色
+      "#0000FF", // 蓝色
+      "#00FFFF", // 青色
+      "#FF1493", // 深粉色
+      "#7CFC00", // 草绿色
+    ];
+
+
+    // 混合颜色函数
+    function blendColors(colors) {
+      if (colors.length === 1) return colors[0];
+
+      // 将hex颜色转换为RGB
+      const rgbColors = colors.map(hexToRgb);
+
+      // 计算平均RGB值
+      const avg = rgbColors.reduce((acc, rgb) => {
+        acc.r += rgb.r;
+        acc.g += rgb.g;
+        acc.b += rgb.b;
+        return acc;
+      }, { r: 0, g: 0, b: 0 });
+
+      avg.r = Math.round(avg.r / rgbColors.length);
+      avg.g = Math.round(avg.g / rgbColors.length);
+      avg.b = Math.round(avg.b / rgbColors.length);
+
+      // 转回hex
+      return rgbToHex(avg.r, avg.g, avg.b);
+    }
+
+
+    // Hex转RGB
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : { r: 0, g: 0, b: 0 };
+    }
+
+    // RGB转Hex
+    function rgbToHex(r, g, b) {
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    // 绘制路径（所有路线从起点出发，相同速率延伸）
+    function drawPaths(results, markers) {
+      pathLayer.clearLayers(); // 清除旧路径
+
+      if (results.length === 0) return;
+
+      const startPoint = markers[results[0].path[0]].latlng;
+
+      // 第一步：为每条路径创建完整的线条（初始隐藏）
+      const pathAnimations = [];
+
+      results.forEach((res, pathIndex) => {
+        const color = pathColors[pathIndex % pathColors.length];
+        const coords = res.path.map(i => markers[i].latlng);
+
+        // 计算实际距离（米）
+        const actualDistance = (res.distance * PIXEL_TO_METER).toFixed(1);
+
+        // 创建完整路径线条（初始为空）
+        const fullPathLine = L.polyline([], {
+          color: color,
+          weight: 8,
+          opacity: 0.8,
+          lineCap: 'round',
+          lineJoin: 'round'
+        }).addTo(pathLayer);
+
+        // 在接近终点的地方标注（取路径的3/4处）
+        const labelPointIndex = Math.floor(coords.length * 0.75);
+        const labelPoint = coords[labelPointIndex];
+
+          // 距离标签（初始隐藏）
+          const distanceLabel = L.marker(labelPoint, {
+            icon: L.divIcon({
+              html: `
+                <div style="
+                  color: ${color};
+                  font-weight: bold;
+                  font-size: 16px;
+                  text-shadow: 
+                    1px 1px 0 white,
+                    -1px -1px 0 white,
+                    1px -1px 0 white,
+                    -1px 1px 0 white,
+                    2px 2px 4px rgba(0,0,0,0.3);
+                ">
+                  ${actualDistance}米
+                </div>
+              `,
+              iconSize: [80, 25],  // 根据文字长度调整大小
+              iconAnchor: [40, 12], // 中心点对准
+              className: "distance-label",
+            }),
+            interactive: false,
+            zIndexOffset: 2000,
+          });
+
+        // 终点标记（初始隐藏）
+        const end = markers[res.id];
+        const endMarker = L.marker(end.latlng, {
+          icon: L.divIcon({
+            html: `<div style="
+                color: white;
+                font-weight: bold;
+                font-size: 14px;
+                text-shadow: 
+                  1px 1px 0 black,
+                  -1px -1px 0 black,
+                  1px -1px 0 black,
+                  -1px 1px 0 black,
+                  0 0 3px black;
+                white-space: nowrap;
+                padding: 4px 8px;
+                border-radius: 4px;
+                background: rgba(0, 0, 0, 0.6);
+                backdrop-filter: blur(2px);
+                display: inline-block;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+              ">避难所${pathIndex + 1}</div>`,
+            className: "custom-label",
+          }),
+          interactive: false,
+        });
+
+        pathAnimations.push({
+          pathIndex: pathIndex,
+          color: color,
+          fullPathLine: fullPathLine,
+          coords: coords,
+          distanceLabel: distanceLabel,
+          endMarker: endMarker,
+          totalDistance: res.distance,
+          actualDistance: actualDistance,
+          currentProgress: 0,
+          isComplete: false
+        });
+      });
+
+      // 第二步：添加起点标记
+      L.marker(startPoint, {
+        icon: L.divIcon({
+          html: `<div style="
+              color: white;
+              font-weight: bold;
+              font-size: 14px;
+              text-shadow: 
+                1px 1px 0 black,
+                -1px -1px 0 black,
+                1px -1px 0 black,
+                -1px 1px 0 black,
+                0 0 3px black;
+              white-space: nowrap;
+              padding: 4px 8px;
+              border-radius: 4px;
+              background: rgba(0, 0, 0, 0.6);
+              backdrop-filter: blur(2px);
+              display: inline-block;
+              border: 1px solid rgba(255, 255, 255, 0.2);
+            ">起点</div>`,
+          className: "custom-label",
+        }),
+        interactive: false,
+      }).addTo(pathLayer);
+
+      // 第三步：执行动画（所有路径从起点同时开始，相同速率延伸）
+      animateAllPathsFromStart(pathAnimations);
+    }
+
+    // 动画函数：所有路径从起点同时开始，相同速率延伸
+    function animateAllPathsFromStart(pathAnimations) {
+      const ANIMATION_DURATION = 3000; // 总动画时间（毫秒）
+      const FPS = 60; // 帧率
+      const frameTime = 1000 / FPS;
+      const totalFrames = ANIMATION_DURATION / frameTime;
+      let currentFrame = 0;
+
+      // 动画循环
+      const animationInterval = setInterval(() => {
+        currentFrame++;
+        const progress = currentFrame / totalFrames;
+
+        // 更新每条路径的显示
+        let allComplete = true;
+
+        pathAnimations.forEach((pathData) => {
+          const { coords, fullPathLine, color, currentProgress, isComplete } = pathData;
+
+          if (!isComplete) {
+            allComplete = false;
+
+            // 根据总进度计算这条路径应该显示到的位置
+            // 所有路径以相同速度延伸，所以进度相同
+            const pathProgress = progress;
+
+            // 计算当前应该显示的坐标点数量
+            const totalPoints = coords.length;
+            const currentPointIndex = Math.min(
+              Math.floor(pathProgress * (totalPoints - 1)),
+              totalPoints - 1
+            );
+
+            // 计算当前线段内的插值进度
+            const segmentProgress = (pathProgress * (totalPoints - 1)) - currentPointIndex;
+
+            // 构建当前应该显示的路径点
+            const displayPoints = [];
+
+            // 添加起点到当前完整节点的所有点
+            for (let i = 0; i <= currentPointIndex; i++) {
+              displayPoints.push(coords[i]);
+            }
+
+            // 如果还在一个线段内，添加插值点
+            if (currentPointIndex < totalPoints - 1 && segmentProgress > 0) {
+              const fromPoint = coords[currentPointIndex];
+              const toPoint = coords[currentPointIndex + 1];
+
+              // 线性插值计算当前位置
+              const currentLng = fromPoint[1] + (toPoint[1] - fromPoint[1]) * segmentProgress;
+              const currentLat = fromPoint[0] + (toPoint[0] - fromPoint[0]) * segmentProgress;
+              const currentPoint = [currentLat, currentLng];
+
+              displayPoints.push(currentPoint);
+            }
+
+            // 更新路径线条
+            fullPathLine.setLatLngs(displayPoints);
+
+            // 检查是否完成
+            if (progress >= 1) {
+              pathData.isComplete = true;
+              // 显示完整路径
+              fullPathLine.setLatLngs(coords);
+
+              // 显示标签和终点标记
+              if (pathData.distanceLabel && !pathData.distanceLabel._map) {
+                pathData.distanceLabel.addTo(pathLayer);
+                setTimeout(() => {
+                  if (pathData.distanceLabel._icon) {
+                    pathData.distanceLabel._icon.style.opacity = '1';
+                  }
+                }, 100);
+              }
+
+              if (pathData.endMarker && !pathData.endMarker._map) {
+                pathData.endMarker.addTo(pathLayer);
+                setTimeout(() => {
+                  if (pathData.endMarker._icon) {
+                    pathData.endMarker._icon.style.opacity = '1';
+                  }
+                }, 100);
+              }
+            }
+
+            pathData.currentProgress = progress;
+          }
+        });
+
+        // 如果所有路径都完成了，或者时间到了，结束动画
+        if (progress >= 1 || allComplete) {
+          clearInterval(animationInterval);
+
+          // 确保所有路径完整显示
+          pathAnimations.forEach((pathData) => {
+            if (pathData.fullPathLine) {
+              pathData.fullPathLine.setLatLngs(pathData.coords);
+            }
+
+            // 确保所有标签都显示
+            if (pathData.distanceLabel && !pathData.distanceLabel._map) {
+              pathData.distanceLabel.addTo(pathLayer);
+              setTimeout(() => {
+                if (pathData.distanceLabel._icon) {
+                  pathData.distanceLabel._icon.style.opacity = '1';
+                }
+              }, 100);
+            }
+
+            if (pathData.endMarker && !pathData.endMarker._map) {
+              pathData.endMarker.addTo(pathLayer);
+              setTimeout(() => {
+                if (pathData.endMarker._icon) {
+                  pathData.endMarker._icon.style.opacity = '1';
+                }
+              }, 100);
+            }
+          });
+        }
+      }, frameTime);
+    }
+
+    document.getElementById("togglePlanBtn").onclick = () => {
+      planMode = !planMode;
+      const btn = document.getElementById("togglePlanBtn");
+
+      if (planMode) {
+        btn.classList.add("btn-active");
+        btn.textContent = "退出规划";
+        alert("路径规划模式已开启，请点击一个起点节点");
+      } else {
+        btn.classList.remove("btn-active");
+        btn.textContent = "路径规划";
+        pathLayer.clearLayers(); // 退出规划模式时清除路径
+      }
+    };
+
+    map.on("click", function (e) {
+      const clicked = e.originalEvent.target;
+      let found = null;
+
+      // 查找点击的标记
+      [markerLayer, crossLayer].forEach((group) =>
+        group.eachLayer(function (layer) {
+          if (
+            layer._icon &&
+            (layer._icon === clicked || layer._icon.contains(clicked))
+          ) {
+            found = layer;
+          }
+        })
+      );
+
+      // 如果是规划模式且找到了标记
+      if (planMode && found) {
+        currentMarker = found;
+
+        // 获取起点ID
+        const pos = found.getLatLng();
+        const startId = markers.findIndex(m =>
+          m.latlng[0] === pos.lat && m.latlng[1] === pos.lng
+        );
+
+        if (startId === -1) {
+          alert("无法确定起点，请确保该标记已保存");
+          return;
+        }
+
+        // 计算到所有避难所的最短路径
+        const results = shortestToAllCivils(startId, markers, lines);
+
+        if (results.length === 0) {
+          alert("未找到避难所节点");
+          return;
+        }
+
+        // 绘制路径
+        drawPaths(results, markers);
+
+        // 显示结果信息
+        let info = "到避难所的路径已绘制：\n";
+        results.forEach(r => {
+          const civilName = markers[r.id].title;
+          info += `${civilName}: 距离 ${r.distance.toFixed(2)} px\n`;
+        });
+        console.log(info);
+        return;
+      }
+
+      // 原有逻辑：如果不是规划模式，处理侧边栏显示
+      if (!planMode) {
+        if (found) {
+          currentMarker = found;
+          const d = found.details;
+          document.getElementById("side").style.display = "block";
+          document.getElementById("side-title").innerText = d.title;
+          document.getElementById("side-desc").innerText = d.desc || "";
+
+          const box = document.getElementById("side-img-box");
+          box.innerHTML = "";
+          const urls = d.img || [];
+          if (!Array.isArray(urls) || !urls.length) {
+            box.innerText = "";
+          } else {
+            urls.forEach((url) => {
+              const img = document.createElement("img");
+              img.src = url;
+              img.className = "side-img";
+              box.appendChild(img);
+            });
+          }
+        } else {
+          document.getElementById("side").style.display = "none";
+        }
+      }
+    });
+
+  </script>
+</body>
+
+</html>
