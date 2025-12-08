@@ -148,8 +148,6 @@
 
     #side-toolbar button {
       flex: 1;      
-      display: none;
-      visibility: hidden;
       padding: 6px 0;
       border: 1px solid rgba(0, 0, 0, 0.15);
       background: #fff;
@@ -196,6 +194,77 @@
     }
 
     #side-toolbar button:hover {
+      background: #f3f4f6;
+    }
+    #side-navi {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-navi-btn {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-navi button {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      transition: background 0.2s;
+    }
+
+    #side-navi button:hover {
+      background: #f3f4f6;
+    }
+
+    #side-real-view {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-real-view-btn {
+      margin-top: 16px;
+      display: flex;
+      text-align: center;
+      gap: 8px;
+      justify-content: center;
+      /* 水平居中 */
+      align-items: center;
+      /* 垂直居中 */
+    }
+    #side-real-view button {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      transition: background 0.2s;
+    }
+
+    #side-real-view button:hover {
       background: #f3f4f6;
     }
 
@@ -358,9 +427,9 @@
   <div id="map"></div>
   <div id="toolbox">
     <button id="toggleCrossBtn" onclick="toggleCross()">显示路口</button>
-    <!-- <button id="toggleLineBtn" onclick="toggleLineMode()">启用连线</button> -->
+    <button id="toggleLineBtn" onclick="toggleLineMode()">启用连线</button>
     <button id="togglePlanBtn" onclick="">路径规划</button>
-    <!-- <button onclick="saveToFile()">导出标记</button> -->
+    <button onclick="saveToFile()">导出标记</button>
   </div>
   <!-- 侧边栏 -->
   <div id="side">
@@ -373,6 +442,9 @@
     </div>
     <div id="side-diagram">
       <button id="side-diagram-btn">🖼️ 查看示意图</button>
+    </div>
+    <div id="side-navi">
+      <button id="side-navi-btn">🧭 查看路线导航</button>
     </div>
     <div id="side-real-view">
       <button id="side-real-view-btn">🖼️ 查看实景导航</button>
@@ -596,6 +668,16 @@
         m.details = { title, desc, img: imgU, isCivil: isCivilChk.checked };
         m.addTo(targetLayer);
         map.closePopup(popup);
+
+
+
+        markers.push({
+          latlng: [e.latlng.lat, e.latlng.lng],
+          title: title,
+          desc: desc,
+          img: imgU,
+          isCivil: isCivil,
+        });
       };
 
       // 取消按钮关闭表单
@@ -625,6 +707,13 @@
         const m = L.marker(e.latlng, { icon: myIcon }).addTo(crossLayer); // 放进独立图层 // 鼠标放上去仍能看到名字
         m.details = { title, desc, img: imgU, isCross: true }; // 打标记
         map.closePopup(popup);
+        markers.push({
+          latlng: [e.latlng.lat, e.latlng.lng],
+          title: title, // title 是 "cross"
+          desc: desc,
+          img: imgU,
+          isCivil: false,
+        });
       };
     });
 
@@ -1191,10 +1280,66 @@
       }
     }
     document.getElementById("side-real-view").onclick = () => {
-      console.log(111);
-      showRealViewGuideRoad1();
-    }
+      if (!currentMarker) {
+        return;
+      }
+      if (!currentMarker.details) {
+        return;
+      }
+      if (!currentMarker.details.title) {
+        return;
+      }
 
+      if(currentMarker.details.title === "第周苑C座"){
+        showRealViewGuideRoad1();
+      }
+      if(currentMarker.details.title === "振声苑北楼"){
+        showRealViewGuideRoad2();
+      }
+
+    }
+    document.getElementById("side-navi").onclick = () => {
+      if (!currentMarker) {
+        return;
+      }
+      if (!currentMarker.details) {
+        return;
+      }
+      if (!currentMarker.details.title) {
+        return;
+      }
+      found = currentMarker;
+        // 获取起点ID
+        const pos = found.getLatLng();
+        const startId = markers.findIndex(m =>
+          m.latlng[0] === pos.lat && m.latlng[1] === pos.lng
+        );
+
+        if (startId === -1) {
+          alert("无法确定起点，请确保该标记已保存");
+          return;
+        }
+
+        // 计算到所有避难所的最短路径
+        const results = shortestToAllCivils(startId, markers, lines);
+
+        if (results.length === 0) {
+          alert("未找到避难所节点");
+          return;
+        }
+
+        // 绘制路径
+        drawPaths(results, markers);
+
+        // 显示结果信息
+        let info = "到避难所的路径已绘制：\n";
+        results.forEach(r => {
+          const civilName = markers[r.id].title;
+          info += `${civilName}: 距离 ${r.distance.toFixed(2)} px\n`;
+        });
+        console.log(info);
+        return;
+  }
     // 保存节点信息
     // 导入节点信息
     function importMarkersJSON(filepath) {
@@ -1860,7 +2005,17 @@
           document.getElementById("side").style.display = "block";
           document.getElementById("side-title").innerText = d.title;
           document.getElementById("side-desc").innerText = d.desc || "";
+          if(d.isCivil){
+            document.getElementById("side-real-view").style.display = "none";
+            document.getElementById("side-diagram").style.display = "flex";
+            document.getElementById("side-navi").style.display = "none";
 
+          }else{
+            document.getElementById("side-real-view").style.display = "flex";
+            document.getElementById("side-diagram").style.display = "none";
+            document.getElementById("side-navi").style.display = "flex";
+
+          }
           const box = document.getElementById("side-img-box");
           box.innerHTML = "";
           const urls = d.img || [];
