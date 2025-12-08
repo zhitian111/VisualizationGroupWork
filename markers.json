@@ -5,8 +5,8 @@
         1441,
         679
       ],
-      "title": "aa",
-      "desc": "aa",
+      "title": "图书馆",
+      "desc": "",
       "img": [
         "images/map2.jpg",
         "images/map2.jpg"
@@ -1591,7 +1591,7 @@
       "from": {
         "lat": 1441,
         "lng": 679,
-        "title": "aa"
+        "title": "图书馆"
       },
       "to": {
         "lat": 1444.2756092014029,
