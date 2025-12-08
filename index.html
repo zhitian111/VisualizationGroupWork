@@ -147,7 +147,7 @@
     }
 
     #side-toolbar button {
-      flex: 1;      
+      flex: 1;
       padding: 6px 0;
       border: 1px solid rgba(0, 0, 0, 0.15);
       background: #fff;
@@ -167,6 +167,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-diagram-btn {
       margin-top: 16px;
       display: flex;
@@ -177,6 +178,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-diagram button {
       flex: 1;
       padding: 6px 0;
@@ -196,6 +198,7 @@
     #side-toolbar button:hover {
       background: #f3f4f6;
     }
+
     #side-navi {
       margin-top: 16px;
       display: flex;
@@ -206,6 +209,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-navi-btn {
       margin-top: 16px;
       display: flex;
@@ -216,6 +220,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-navi button {
       flex: 1;
       padding: 6px 0;
@@ -242,6 +247,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-real-view-btn {
       margin-top: 16px;
       display: flex;
@@ -252,6 +258,7 @@
       align-items: center;
       /* 垂直居中 */
     }
+
     #side-real-view button {
       flex: 1;
       padding: 6px 0;
@@ -420,16 +427,205 @@
     #polygon-chart-overlay * {
       pointer-events: auto !important;
     }
+
+/* 线条工具菜单容器 */
+#line-side-menu {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-10px, -50%); /* 初始在左边一点点 */
+  width: 150px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 0 12px 12px 0;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  display: none;
+
+  opacity: 0;
+  transition: all 0.35s ease;
+}
+
+/* 显示菜单时加上这个类 */
+#line-side-menu.active {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* 删除按钮 */
+#delete-selected-line {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, #ff6b6b, #e63946);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.4);
+  transition: all 0.25s ease;
+}
+
+/* hover 动画 */
+#delete-selected-line:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(230, 57, 70, 0.55);
+  filter: brightness(1.08);
+}
+
+/* 点击动画 */
+#delete-selected-line:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px rgba(230, 57, 70, 0.35);
+}
+
+/* 工具栏整体淡入动画 */
+#toolbox {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: all 0.4s ease;
+}
+#toolbox.ready {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 工具栏所有按钮统一样式 */
+#toolbox button {
+  padding: 8px 14px;
+  background: #ffffffd8;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  transition: all 0.22s ease;
+}
+
+/* hover 动画：亮一点 + 放大 */
+#toolbox button:hover {
+  transform: scale(1.06) translateY(-1px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.18);
+  background: #ffffffee;
+}
+
+/* 点击压下去一点 */
+#toolbox button:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* 激活状态按钮样式（你原来的 class：btn-active） */
+#toolbox .btn-active {
+  background: linear-gradient(135deg, #4a90e2, #006eff);
+  color: white !important;
+  border-color: rgba(255,255,255,0.5) !important;
+  box-shadow: 0 4px 14px rgba(0,110,255,0.4) !important;
+  transform: scale(1.03);
+}
+#toolbox .btn-active:hover {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+#clear-path-menu.active {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+#clear-path-btn:hover {
+  transform: scale(1.06) translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+
+#clear-path-btn:active {
+  transform: scale(0.95);
+}
+
+
   </style>
 </head>
 
 <body>
   <div id="map"></div>
+  <div id="line-side-menu"
+  style="
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 150px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 0 8px 8px 0;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: none;
+  "
+>
+  <button id="delete-selected-line"
+      style="
+          width: 100%;
+          padding: 8px;
+          background-color: #e74c3c;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-weight: bold;
+      "
+  >
+      ❌ 删除该连线
+  </button>
+</div>
+<div id="clear-path-menu"
+    style="
+        position: absolute;
+        top: 60%;
+        left: 0;
+        transform: translateY(-50%);
+        width: 150px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 0 12px 12px 0;
+        box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        display: none;
+        opacity: 0;
+        transition: all 0.35s ease;
+    "
+>
+    <button id="clear-path-btn"
+        style="
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #6c757d, #4a4f53);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transition: all 0.25s ease;
+        "
+    >
+        🧹 清除路径
+    </button>
+</div>
+
+</div>
   <div id="toolbox">
+    <button id="toggleLineVis" onclick="toggleLineVis()">显示路径</button>
     <button id="toggleCrossBtn" onclick="toggleCross()">显示路口</button>
     <button id="toggleLineBtn" onclick="toggleLineMode()">启用连线</button>
     <button id="togglePlanBtn" onclick="">路径规划</button>
     <button onclick="saveToFile()">导出标记</button>
+  </div>
   </div>
   <!-- 侧边栏 -->
   <div id="side">
@@ -449,7 +645,7 @@
     <div id="side-real-view">
       <button id="side-real-view-btn">🖼️ 查看实景导航</button>
     </div>
-    
+
     <div id="side-toolbar">
       <button id="side-edit">✏️ 编辑</button>
       <button id="side-delete">🗑️ 删除</button>
@@ -516,7 +712,7 @@
     const pathLayer = L.featureGroup().addTo(map); // 专门用于绘制路径
 
     let crossVisible = false; // 是否可见路口
-
+  
     let lineMode = false; // 是否处于连线模式
     let lineVisible = false; // 是否可见连线
     let lineBuffer = [];
@@ -526,26 +722,28 @@
     img.onload = function () {
       const h = img.naturalHeight;
       const w = img.naturalWidth;
-    
+
       const bounds = [
         [0, 0],
         [h, w],
       ];
-    
+
       L.imageOverlay(imgUrl, bounds).addTo(map);
       map.fitBounds(bounds);
-    
+
       // 🚫 禁止拖出地图区域
       map.setMaxBounds(bounds);
-    
+
       // 💡 限制拖出时回弹更柔和（可选）
       map.setMinZoom(0);
       map.setMaxZoom(4);
-    
+
       // 导入标记
       importMarkersJSON("markers.json");
+      document.getElementById("toolbox").classList.add("ready");
+
     };
-    
+
 
     // 指向被点击的 L.marker
     let currentMarker = null;
@@ -865,7 +1063,51 @@
 
       // 点“删除”
       document.getElementById("modalBtnOk").onclick = () => {
+        if (!currentMarker) return;
+
+        const markerLatLng = currentMarker.getLatLng();
+        const markerTitle = currentMarker.details.title;
+
+        // 1. 从地图上移除标记（节点）
         markerLayer.removeLayer(currentMarker);
+        crossLayer.removeLayer(currentMarker);
+
+        // 2. 从全局 markers 数组中移除标记数据
+        // 通过坐标和标题来精确定位并删除标记数据
+        markers = markers.filter(m =>
+          !(m.latlng[0] === markerLatLng.lat &&
+            m.latlng[1] === markerLatLng.lng &&
+            m.title === markerTitle)
+        );
+
+        // 3. 从地图上移除相关的线，并从全局 lines 数组中移除线数据
+        const linesToRemove = [];
+        lineLayer.eachLayer(function (line) {
+          const rec = line.record;
+          // 检查线记录的起点或终点是否是当前删除的标记
+          const isFrom = rec.from.title === markerTitle && rec.from.lat === markerLatLng.lat && rec.from.lng === markerLatLng.lng;
+          const isTo = rec.to.title === markerTitle && rec.to.lat === markerLatLng.lat && rec.to.lng === markerLatLng.lng;
+
+          if (isFrom || isTo) {
+            linesToRemove.push(line);
+          }
+        });
+
+        // 从 lines 数组中移除对应的 record
+        lines = lines.filter(rec => {
+          const isFrom = rec.from.title === markerTitle && rec.from.lat === markerLatLng.lat && rec.from.lng === markerLatLng.lng;
+          const isTo = rec.to.title === markerTitle && rec.to.lat === markerLatLng.lat && rec.to.lng === markerLatLng.lng;
+          return !(isFrom || isTo);
+        });
+
+        // 移除地图上的线
+        linesToRemove.forEach(line => lineLayer.removeLayer(line));
+
+        // 4. 适配路径规划：清除路径规划图层和起点标记
+        // 因为缺少一个节点，所有已计算的路径都失效了，需要清除。
+        pathLayer.clearLayers();
+        startM = null; // 清除规划起点
+
         document.getElementById("side").style.display = "none";
         currentMarker = null;
         mask.style.display = "none"; // 关闭弹窗
@@ -881,6 +1123,9 @@
         if (e.target === mask) mask.style.display = "none";
       };
     };
+
+
+
 
     const polygons1 = [
       [
@@ -1290,16 +1535,16 @@
         return;
       }
 
-      if(currentMarker.details.title === "第周苑C"){
+      if (currentMarker.details.title === "第周苑C") {
         showRealViewGuideRoad1();
       }
-      else if(currentMarker.details.title === "振声苑北楼"){
+      else if (currentMarker.details.title === "振声苑北楼") {
         showRealViewGuideRoad2();
       }
-      else{
+      else {
         alert("非常抱歉，暂无数据，请等待更新~👉👈");
       }
-      
+
     }
     document.getElementById("side-navi").onclick = () => {
       if (!currentMarker) {
@@ -1312,37 +1557,37 @@
         return;
       }
       found = currentMarker;
-        // 获取起点ID
-        const pos = found.getLatLng();
-        const startId = markers.findIndex(m =>
-          m.latlng[0] === pos.lat && m.latlng[1] === pos.lng
-        );
+      // 获取起点ID
+      const pos = found.getLatLng();
+      const startId = markers.findIndex(m =>
+        m.latlng[0] === pos.lat && m.latlng[1] === pos.lng
+      );
 
-        if (startId === -1) {
-          alert("无法确定起点，请确保该标记已保存");
-          return;
-        }
-
-        // 计算到所有避难所的最短路径
-        const results = shortestToAllCivils(startId, markers, lines);
-
-        if (results.length === 0) {
-          alert("未找到避难所节点");
-          return;
-        }
-
-        // 绘制路径
-        drawPaths(results, markers);
-
-        // 显示结果信息
-        let info = "到避难所的路径已绘制：\n";
-        results.forEach(r => {
-          const civilName = markers[r.id].title;
-          info += `${civilName}: 距离 ${r.distance.toFixed(2)} px\n`;
-        });
-        console.log(info);
+      if (startId === -1) {
+        alert("无法确定起点，请确保该标记已保存");
         return;
-  }
+      }
+
+      // 计算到所有避难所的最短路径
+      const results = shortestToAllCivils(startId, markers, lines);
+
+      if (results.length === 0) {
+        alert("未找到避难所节点");
+        return;
+      }
+
+      // 绘制路径
+      drawPaths(results, markers);
+
+      // 显示结果信息
+      let info = "到避难所的路径已绘制：\n";
+      results.forEach(r => {
+        const civilName = markers[r.id].title;
+        info += `${civilName}: 距离 ${r.distance.toFixed(2)} px\n`;
+      });
+      console.log(info);
+      return;
+    }
     // 保存节点信息
     // 导入节点信息
     function importMarkersJSON(filepath) {
@@ -1488,6 +1733,9 @@
       if ((!crossVisible && !lineMode) || (crossVisible && lineMode)) {
         toggleCross();
       }
+
+
+      
       lineMode = !lineMode;
       lineBuffer = []; // 清空上次未完成的选点
 
@@ -1497,19 +1745,29 @@
           if (l._isTemp) lineLayer.removeLayer(l);
         });
       }
-
-      if (lineVisible) {
-        map.removeLayer(lineLayer); // 隐藏
-        lineVisible = false;
-      } else {
-        map.addLayer(lineLayer); // 显示
-        lineVisible = true;
+      if (lineMode != lineVisible){
+        toggleLineVis();
       }
-
       const btn = document.getElementById("toggleLineBtn");
       btn.classList.toggle("btn-active");
       btn.textContent = lineMode ? "退出连线" : "启用连线";
     }
+
+
+    function toggleLineVis() {
+      lineVisible = !lineVisible;
+      
+      // 1. 切换连线图层显示状态
+      if (lineVisible) {
+          map.addLayer(lineLayer);
+      } else {
+          map.removeLayer(lineLayer);
+      }
+      const lineVisButton = document.getElementById("toggleLineVis");
+      lineVisButton.classList.toggle("btn-active");
+      lineVisButton.textContent = lineVisible ? "隐藏路径" : "显示路径";
+      
+  };
 
     // 画一条线并缓存距离
     function drawLine(m1, m2) {
@@ -1631,15 +1889,17 @@
     const PIXEL_TO_METER = 1;
     // 定义不同的颜色
     const pathColors = [
-      "#FF0000", // 红色
-      "#FFA500", // 橙色
-      "#FFD700", // 金黄色
-      "#FF00FF", // 紫色
-      "#00FF00", // 绿色
-      "#0000FF", // 蓝色
-      "#00FFFF", // 青色
-      "#FF1493", // 深粉色
-      "#7CFC00", // 草绿色
+      "rgba(158,206,106)",
+      "rgba(247,118,142)",
+      "rgba(137,221,255)",
+      "rgba(255,158,100)",
+      "rgba(180,249,248)",
+      "rgba(138,173,244)",
+      "rgba(166,218,149)",
+      "rgba(238,212,159)",
+      "rgba(245,189,230)",
+      "rgba(125,196,228)",
+      "rgba(145,215,227)",
     ];
 
 
@@ -1713,10 +1973,10 @@
         const labelPointIndex = Math.floor(coords.length * 0.75);
         const labelPoint = coords[labelPointIndex];
 
-          // 距离标签（初始隐藏）
-          const distanceLabel = L.marker(labelPoint, {
-            icon: L.divIcon({
-              html: `
+        // 距离标签（初始隐藏）
+        const distanceLabel = L.marker(labelPoint, {
+          icon: L.divIcon({
+            html: `
                 <div style="
                   color: ${color};
                   font-weight: bold;
@@ -1731,13 +1991,13 @@
                   ${actualDistance}米
                 </div>
               `,
-              iconSize: [80, 25],  // 根据文字长度调整大小
-              iconAnchor: [40, 12], // 中心点对准
-              className: "distance-label",
-            }),
-            interactive: false,
-            zIndexOffset: 2000,
-          });
+            iconSize: [80, 25],  // 根据文字长度调整大小
+            iconAnchor: [40, 12], // 中心点对准
+            className: "distance-label",
+          }),
+          interactive: false,
+          zIndexOffset: 2000,
+        });
 
         // 终点标记（初始隐藏）
         const end = markers[res.id];
@@ -2008,12 +2268,12 @@
           document.getElementById("side").style.display = "block";
           document.getElementById("side-title").innerText = d.title;
           document.getElementById("side-desc").innerText = d.desc || "";
-          if(d.isCivil){
+          if (d.isCivil) {
             document.getElementById("side-real-view").style.display = "none";
             document.getElementById("side-diagram").style.display = "flex";
             document.getElementById("side-navi").style.display = "none";
 
-          }else{
+          } else {
             document.getElementById("side-real-view").style.display = "flex";
             document.getElementById("side-diagram").style.display = "none";
             document.getElementById("side-navi").style.display = "flex";
@@ -2037,7 +2297,101 @@
         }
       }
     });
-  
+// 当前选中的 line
+window.selectedLine = null;
+
+lineLayer.on("click", function (e) {
+    const line = e.layer;
+
+    // 如果已选择其他线，先恢复颜色
+    if (window.selectedLine && window.selectedLine !== line) {
+        window.selectedLine.setStyle({ color: "#1890ff" });
+    }
+
+    // 选中高亮
+    line.setStyle({ color: "#ff3333", weight: 4 });
+
+    // 保存当前选中
+    window.selectedLine = line;
+
+    // 显示侧边菜单
+    const menu = document.getElementById("line-side-menu");
+    menu.style.display = "block";
+    requestAnimationFrame(() => menu.classList.add("active"));
+    
+});
+map.on("click", function (e) {
+  const clickedEl = e.originalEvent.target;
+
+  // 如果点击的不是线，也不是线的 label，则取消选中
+  if (window.selectedLine) {
+      const svgPath = window.selectedLine._path;
+
+      if (clickedEl !== svgPath && !svgPath.contains(clickedEl)) {
+          // 恢复原色
+          window.selectedLine.setStyle({ color: "#1890ff", weight: 3 });
+
+          // 隐藏菜单
+          const menu = document.getElementById("line-side-menu");
+          menu.classList.remove("active");
+          setTimeout(() => {
+              menu.style.display = "none";
+          }, 300); // 等动画结束再隐藏
+          
+
+          window.selectedLine = null;
+      }
+  }
+});
+
+document.getElementById("delete-selected-line").onclick = function () {
+  if (!window.selectedLine) {
+      alert("请先选中一条连线");
+      return;
+  }
+
+  // 打开删除确认框
+  const mask = document.getElementById("deleteModal");
+  mask.style.display = "flex";
+
+  document.getElementById("modalBtnOk").onclick = function () {
+      deleteSelectedLine();
+      mask.style.display = "none";
+  };
+
+  document.getElementById("modalBtnCancel").onclick = function () {
+      mask.style.display = "none";
+  };
+};
+
+function deleteSelectedLine() {
+  if (!window.selectedLine) return;
+
+  const record = window.selectedLine.record;
+
+  // 1. 从地图上移除
+  lineLayer.removeLayer(window.selectedLine);
+
+  // 2. 从全局 lines 数组中删除对应记录
+  lines = lines.filter(l => {
+      const match =
+          l.from.lat === record.from.lat &&
+          l.from.lng === record.from.lng &&
+          l.to.lat === record.to.lat &&
+          l.to.lng === record.to.lng;
+
+      return !match;
+  });
+
+  // 3. 清除右侧菜单
+  document.getElementById("line-side-menu").style.display = "none";
+
+  // 4. 清空选择
+  window.selectedLine = null;
+
+  alert("该连线已删除！");
+}
+
   </script>
 </body>
 
